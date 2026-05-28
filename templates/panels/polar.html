@@ -1,0 +1,95 @@
+<section class="app-panel" data-panel="polar">
+  <div class="page-title">
+    <div>
+      <p class="eyebrow">Analysis</p>
+      <h1>Polarization Measurement</h1>
+    </div>
+    <div class="status-pill" id="polarStatePill">IDLE</div>
+  </div>
+
+  <section class="layout sidebar-main">
+    <aside class="card form-card scroll-card polar-input-card" data-save-scope="polar">
+      <h2>Input Data</h2>
+
+      <label>Input method
+        <select id="polar_input_mode" aria-label="Polar input method">
+          <option value="text">Text table</option>
+          <option value="table">Variable-size table</option>
+        </select>
+      </label>
+
+      <div id="polar_text_input_panel" class="polar-input-mode-panel">
+        <label>Counts table</label>
+        <textarea id="polar_data_text" class="polar-data-textarea" spellcheck="false">deg   ch5	ch6	ch7	ch8
+0	587	425	740	612
+10	459	314	744	601
+20	368	228	833	712
+30	281	146	921	781
+40	223	195	935	803
+50	300	208	953	805
+60	445	268	764	674
+70	566	378	728	657
+80	673	461	782	641
+90	619	457	808	623
+100	517	344	871	692
+110	365	212	901	751
+120	268	185	908	791
+130	181	126	890	778
+140	289	178	872	782
+150	434	289	806	726
+160	504	329	655	642
+170	575	374	641	575</textarea>
+        <label>Detector position [deg]
+          <input id="polar_detector_angles_deg" type="text" value="0 180 90 270" placeholder="0 180 90 270" title="0 180 90 270" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="button-row input-actions">
+        <button class="primary" id="polarCalcBtn" type="button">Update Polar</button>
+        <button id="polarAutoFillBtn" type="button">Auto Fill</button>
+      </div>
+    </aside>
+
+    <section class="main-stack polar-main-stack">
+      <div id="polar_table_input_panel" class="card form-card polar-input-mode-panel polar-table-card hidden">
+        <div class="polar-table-card-header">
+          <div>
+            <h2>Variable-size table input</h2>
+            <p class="input-hint">
+              Row 1: variable names. Row 2: detector azimuthal positions φ [deg]. Row 3 and below: α and detector counts.
+            </p>
+          </div>
+          <div class="button-row polar-table-toolbar">
+            <button id="polarImportTextBtn" type="button">Import text</button>
+            <button id="polarAddRowBtn" type="button">+ Add row</button>
+            <button id="polarAddColumnBtn" type="button">+ Add column</button>
+            <button id="polarRemoveRowBtn" type="button">− Remove row</button>
+            <button id="polarRemoveColumnBtn" type="button">− Remove column</button>
+          </div>
+        </div>
+        <div class="polar-table-resize-frame">
+          <div class="polar-table-wrapper" id="polarTableWrapper">
+            <table id="polarDataTable" class="polar-data-table" aria-label="Polar variable-size table"></table>
+          </div>
+        </div>
+        <textarea id="polar_table_state" class="hidden" aria-hidden="true"></textarea>
+      </div>
+
+      <div class="card plot-card">
+        <h2>Total-normalized detector counts and fitted curves</h2>
+        <div id="polarNormPlot" class="plot polar-plot"></div>
+      </div>
+
+      <div class="card plot-card">
+        <h2>Plot μ(α) for each detector</h2>
+        <div id="polarMuPlot" class="plot polar-plot"></div>
+      </div>
+
+      <div class="card plot-card">
+        <h2>Average μ(α) from all detectors</h2>
+        <div id="polarAvgMuPlot" class="plot polar-plot"></div>
+      </div>
+    </section>
+  </section>
+</section>
+

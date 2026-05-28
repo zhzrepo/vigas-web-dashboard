@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+*.bin
+*.root
+*.n42
+input.in
+cache/
+.pytest_cache/

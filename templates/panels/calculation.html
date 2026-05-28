@@ -1,0 +1,94 @@
+<section class="app-panel" data-panel="calculation">
+  <div class="page-title calculation-page-title">
+    <div>
+      <p class="eyebrow">Calculator</p>
+      <h1 id="calculationTitle">Calculation</h1>
+    </div>
+    <div class="calculation-title-controls">
+      <label class="select-label" for="calculationModeSelect">Mode : </label>
+      <select id="calculationModeSelect" aria-label="Calculation mode">
+        <option value="ics">ICS</option>
+        <option value="cs">CS</option>
+      </select>
+      <div class="status-pill calculator-state-pill active" id="icsStatePill" data-calculation-page="ics">IDLE</div>
+      <div class="status-pill calculator-state-pill" id="csStatePill" data-calculation-page="cs">IDLE</div>
+    </div>
+  </div>
+
+  <div class="calculation-pages">
+    <section class="calculation-page active" data-calculation-page="ics">
+      <section class="layout sidebar-main">
+        <aside class="card form-card scroll-card" data-save-scope="ics">
+          <h2>ICS Inputs</h2>
+          <label>Laser wavelength [nm]<input id="ics_LB" type="number" value="800" step="0.1"></label>
+          <label>Electron energy [MeV]<input id="ics_EE" type="number" value="201" step="0.1"></label>
+          <label>θ-axis upper limit [mrad]<input id="ics_THETA_UB" type="number" value="1" step="0.01"></label>
+          <label>Number of plot points<input id="ics_NDOTS" type="number" value="1000" min="2" max="20000"></label>
+          <div class="button-row input-actions">
+            <button class="primary" id="ics_calcBtn">Calculate</button>
+          </div>
+        </aside>
+
+        <section class="main-stack">
+          <div class="plot-parameter-layout calculator-result-layout">
+            <div class="card plot-card selected-plot-card">
+              <h2>ICS Gamma Energy vs Scattering Angle</h2>
+              <div id="icsPlot" class="plot"></div>
+            </div>
+
+            <div class="card output-card result-side-card">
+              <h2>Outputs</h2>
+              <div class="calc-output">
+                <span class="calc-label">Maximum gamma energy [MeV]</span>
+                <div class="calc-value"><strong id="ics_egMax">—</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section class="calculation-page" data-calculation-page="cs">
+      <section class="layout sidebar-main">
+        <aside class="card form-card scroll-card" data-save-scope="cs">
+          <h2>CS Inputs</h2>
+          <label>Incident photon energy [MeV]<input id="cs_Ei" type="number" value="1.0" step="0.001"></label>
+          <label>θ-axis lower limit [deg]<input id="cs_THETA_LB" type="number" value="0" step="0.1"></label>
+          <label>θ-axis upper limit [deg]<input id="cs_THETA_UB" type="number" value="180" step="0.1"></label>
+          <label>Number of plot points<input id="cs_NDOTS" type="number" value="1000" min="2" max="20000"></label>
+          <div class="button-row input-actions">
+            <button class="primary" id="cs_calcBtn">Calculate</button>
+          </div>
+        </aside>
+
+        <section class="main-stack">
+          <div class="plot-parameter-layout calculator-result-layout">
+            <div class="card plot-card selected-plot-card">
+              <h2>Compton Scattering Energy vs Scattering Angle</h2>
+              <div id="csPlot" class="plot"></div>
+            </div>
+
+            <div class="card form-card calculation-card result-side-card" data-save-scope="cs">
+              <h2>Calculation</h2>
+              <div class="calc-row single-output-row">
+                <label>θ #1 [deg]<input id="cs_THETA_INPUT1" type="number" value="2" step="0.1"></label>
+                <div class="calc-output">
+                  <span class="calc-label">Eγ #1 [MeV]</span>
+                  <div class="calc-value"><strong id="cs_eg1">—</strong></div>
+                </div>
+              </div>
+              <div class="calc-row single-output-row">
+                <label>θ #2 [deg]<input id="cs_THETA_INPUT2" type="number" value="30" step="0.1"></label>
+                <div class="calc-output">
+                  <span class="calc-label">Eγ #2 [MeV]</span>
+                  <div class="calc-value"><strong id="cs_eg2">—</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </section>
+  </div>
+</section>
+

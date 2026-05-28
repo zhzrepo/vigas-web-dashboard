@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title or "VIGAS" }}</title>
+  <link rel="stylesheet" href="{{ static_url('vendor/bootstrap/css/bootstrap.min.css') }}" />
+  <script src="{{ static_url('vendor/plotly/plotly.min.js') }}"></script>
+  <link rel="stylesheet" href="{{ static_url('css/style.css') }}" />
+</head>
+<body class="vigas-body">
+  <header class="topbar navbar navbar-expand-xl sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand brand d-flex align-items-center gap-2" href="/app#home" data-panel-link="home" aria-label="VIGAS home">
+        <span class="brand-text">VIGAS</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#vigasNavbar" aria-controls="vigasNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <nav class="collapse navbar-collapse justify-content-end" id="vigasNavbar" aria-label="Main navigation">
+        <div class="navbar-nav nav-pills align-items-xl-center gap-xl-1">
+          <a class="nav-link" href="/app#calculation" data-panel-link="calculation">Calculation</a>
+          <a class="nav-link" href="/app#icsim" data-panel-link="icsim">Simulation</a>
+          <a class="nav-link" href="/app#spectrum" data-panel-link="spectrum">Spectrum</a>
+          <a class="nav-link" href="/app#flux" data-panel-link="flux">Flux</a>
+          <a class="nav-link" href="/app#polar" data-panel-link="polar">Polar</a>
+          <a class="nav-link" href="/app#ccd" data-panel-link="ccd">CCD</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main class="container app-container">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ static_url('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ static_url('js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

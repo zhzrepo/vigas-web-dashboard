@@ -1,0 +1,161 @@
+<section class="app-panel" data-panel="icsim">
+  <div class="page-title">
+    <div>
+      <p class="eyebrow">Simulation</p>
+      <h1>Simulation of Inverse Compton Scattering</h1>
+    </div>
+    <div class="status-pill" id="statePill">IDLE</div>
+  </div>
+
+  <section class="layout sidebar-main">
+    <aside class="card form-card scroll-card" data-save-scope="icsim">
+      <div class="parameter-header">
+        <h2>Input Parameters</h2>
+        <select id="icsimParamPageSelect" aria-label="ICSim parameter page">
+          <option value="electron">Electron</option>
+          <option value="laser">Laser</option>
+          <option value="setup">Setup</option>
+        </select>
+      </div>
+
+      <div class="parameter-pages compact-pages">
+        <div class="parameter-page active" data-param-page="electron">
+          <div class="form-grid compact">
+            <label>E [MeV]<input id="E_e" type="number" value="300"></label>
+            <label>σE [%]<input id="sigE_e" type="number" value="0.1"></label>
+            <label>Cutoff σE<input id="nE_e" type="number" value="5"></label>
+            <label>σx  [um]<input id="sigX_e" type="number" value="30"></label>
+            <label>σy [um]<input id="sigY_e" type="number" value="30"></label>
+            <label>σz [ps]<input id="sigZ_e" type="number" value="10"></label>
+            <label>Cutoff σx<input id="nX_e" type="number" value="5"></label>
+            <label>Cutoff σy<input id="nY_e" type="number" value="5"></label>
+            <label>Cutoff σz<input id="nZ_e" type="number" value="5"></label>
+            <label>εx [mm mrad]<input id="emitX" type="number" value="1"></label>
+            <label>εy [mm mrad]<input id="emitY" type="number" value="1"></label>
+            <label>αx<input id="alphaX" type="number" value="0"></label>
+            <label>αy<input id="alphaY" type="number" value="0"></label>
+            <label>Q [pC]<input id="beamCharge" type="number" value="200"></label>
+          </div>
+        </div>
+
+        <div class="parameter-page" data-param-page="laser">
+          <div class="form-grid compact">
+            <label>λ [nm]<input id="WL" type="number" value="800"></label>
+            <label>σλ [%]<input id="sigWL" type="number" value="0.53"></label>
+            <label>Cutoff σλ<input id="nWL_L" type="number" value="5"></label>
+            <label>σx [um]<input id="sigX_L" type="number" value="10"></label>
+            <label>σy [um]<input id="sigY_L" type="number" value="10"></label>
+            <label>σz [ps]<input id="sigZ_L" type="number" value="2"></label>
+            <label>E [J]<input id="pulseEnergy" type="number" value="1"></label>
+            <label>S1<input id="S1" type="number" value="0"></label>
+            <label>S2<input id="S2" type="number" value="0"></label>
+            <label>S3<input id="S3" type="number" value="1"></label>
+          </div>
+        </div>
+
+        <div class="parameter-page" data-param-page="setup">
+          <div class="form-grid compact">
+            <label>θ [deg]<input id="e_i" type="number" value="180"></label>
+            <label>Mode<input id="Mode" type="number" value="1"></label>
+            <label>nSteps<input id="nSteps" type="number" value="500"></label>
+            <label>N_total<input id="N_total" type="number" value="1000000"></label>
+            <label>Threads<input id="Threads" type="number" value="28"></label>
+            <label>USER<input id="USER" type="text" value="{{ default_wsl_user }}"></label>
+            <label>Output<input id="Output" type="text" value="output.bin"></label>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="button-row input-actions">
+        <button class="primary" id="runBtn">Run ICSim</button>
+      </div>
+    </aside>
+
+    <section class="main-stack">
+      <div class="message-calculation-layout">
+        <div class="card message-card">
+          <h2>Message</h2>
+          <pre class="message large" id="messageBox"></pre>
+        </div>
+
+        <div class="card calculation-card scalar-results-card">
+          <h2>Key Results</h2>
+
+          <div class="calc-row">
+              <div class="calc-output">
+              <span class="calc-label">Total flux [ph]</span>
+              <div class="calc-value">
+                  <strong id="totalFlux">—</strong>
+              </div>
+              </div>
+
+              <div class="calc-output">
+              <span class="calc-label">Collecting flux [ph]</span>
+              <div class="calc-value">
+                  <strong id="collectFlux">—</strong>
+              </div>
+              </div>
+          </div>
+
+          <div class="calc-row">
+              <div class="calc-output">
+              <span class="calc-label">Flux ratio [%]</span>
+              <div class="calc-value">
+                  <strong id="fluxRatio">—</strong>
+              </div>
+              </div>
+
+              <div class="calc-output">
+              <span class="calc-label">RB [%]</span>
+              <div class="calc-value">
+                  <strong id="rbCalc">—</strong>
+              </div>
+              </div>
+          </div>
+        </div>
+      </div>
+      <div class="plot-parameter-layout">
+        <div class="card plot-card selected-plot-card">
+          <div class="plot-control-row">
+            <h2 id="icsimPlotTitle">Spectrum</h2>
+            <div class="plot-selectors">
+              <select id="icsimPlotSelect" aria-label="ICSim plot type">
+                <option value="spectrum">Spectrum</option>
+                <option value="rbFlux">Relative Bandwidth / Flux</option>
+                <option value="rbFluxRatio">Relative Bandwidth / Flux ratio</option>
+                <option value="spot">Spot</option>
+                <option value="stokes">Stokes Map</option>
+              </select>
+              <select id="stokesSelect" aria-label="Stokes map component" class="is-hidden">
+                <option value="img_s1">S1</option>
+                <option value="img_s2">S2</option>
+                <option value="img_s3">S3</option>
+                <option value="img_ps">Ps</option>
+              </select>
+            </div>
+          </div>
+          <div id="icsimSelectedPlot" class="plot"></div>
+        </div>
+
+        <div class="card form-card plot-parameter-card" data-save-scope="icsim">
+          <h2>Plot Parameters</h2>
+          <div class="form-grid compact plot-param-grid">
+            <label>distance [m]<input id="distance" type="number" value="12"></label>
+            <label>Δθ [mrad]<input id="collecting_angle" type="number" value="15"></label>
+            <label>E_min [MeV]<input id="E_min" type="number" value="0"></label>
+            <label>E_max [MeV]<input id="E_max" type="number" value="5"></label>
+            <label>N_Bins<input id="N_Bins" type="number" value="1000"></label>
+            <label>Δθ_Max [mrad]<input id="Angle_RB_flux" type="number" value="2"></label>
+            <label>ROI_angle [mrad]<input id="ROI_angle" type="number" value="5"></label>
+            <label>pixels<input id="pixels" type="number" value="256" min="2" max="512"></label>
+          </div>
+          <div class="button-row plot-actions">
+            <button class="primary" id="plotBtn">Update Plots</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+</section>
+

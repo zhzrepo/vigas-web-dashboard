@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="app-panel" data-panel="home">
+    <section class="hero card">
+        <div>
+            <h1>VIGAS Detection and Analysis Interface</h1>
+            <p class="lead">
+            An integrated interface for spectrum analysis, flux evaluation,
+            polarization measurement, CCD imaging, and ICS-related simulation and calculation.
+            </p>
+        </div>
+    </section>
+
+  <section class="grid cards6">
+    <a class="card link-card" href="#calculation" data-panel-card="calculation">
+      <h2>Calculation</h2>
+      <p>Unified ICS and CS energy-angle calculators selected from one panel.</p>
+    </a>
+    <a class="card link-card" href="#icsim" data-panel-card="icsim">
+      <h2>Simulation</h2>
+      <p>Simulation of ICS. Plot spectrum / flux / spot / Stokes maps.</p>
+    </a>
+    <a class="card link-card" href="#spectrum" data-panel-card="spectrum">
+      <h2>Spectrum</h2>
+      <p>Spectrum analysis and visualization.</p>
+    </a>
+    <a class="card link-card" href="#flux" data-panel-card="flux">
+      <h2>Flux</h2>
+      <p>Flux measurement and calibration with Spectrum-like loading, time filtering, and peak fitting.</p>
+    </a>
+    <a class="card link-card" href="#polar" data-panel-card="polar">
+      <h2>Polar</h2>
+      <p>Polarization measurement analysis from pasted detector-count tables.</p>
+    </a>
+    <a class="card link-card" href="#ccd" data-panel-card="ccd">
+      <h2>CCD</h2>
+      <p>CCD live view using backend-proxied camera agents, WebSocket raw frames, WebGL texture rendering, and Canvas 2D fallback.</p>
+    </a>
+  </section>
+
+    <section class="card">
+        <h2>Notes</h2>
+        <ul class="notes">
+            <li>Spectrum, Flux, and Polar are used for detector data analysis.</li>
+            <li>CCD includes a local FakeCamera source for WebSocket/canvas live-view development before connecting an external CCD Agent.</li>
+            <li>Calculation contains the ICS and CS calculators; Simulation provides ICS process simulation tools.</li>
+            <li>Inputs and plots are temporarily saved for the current browser window.</li>
+        </ul>
+    </section>
+</section>
+
+{% include "panels/calculation.html" %}
+{% include "panels/icsim.html" %}
+{% include "panels/spectrum.html" %}
+{% include "panels/flux.html" %}
+{% include "panels/polar.html" %}
+{% include "panels/ccd.html" %}
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ static_url('js/dashboard_state.js') }}"></script>
+<script src="{{ static_url('js/dashboard_cache.js') }}"></script>
+<script src="{{ static_url('js/time_utils.js') }}"></script>
+<script src="{{ static_url('js/plot_utils.js') }}"></script>
+<script src="{{ static_url('js/panels/spectrum_flux_common.js') }}"></script>
+<script src="{{ static_url('js/panels/ics_cs.js') }}"></script>
+<script src="{{ static_url('js/panels/icsim.js') }}"></script>
+<script src="{{ static_url('js/panels/spectrum.js') }}"></script>
+<script src="{{ static_url('js/panels/flux.js') }}"></script>
+<script src="{{ static_url('js/panels/polar.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/01_state.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/02_ui_status.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/03_sources_socket_state.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/04_controls_inputs.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/04_histogram_controls.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/05_canvas_snapshot.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/05_roi_overlay.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/05_snapshot_export.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/06_api_lifecycle.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/07_websocket.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/08_rendering.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/08_colormap.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/08_canvas_stack.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/08_webgl_renderer.js') }}"></script>
+<script src="{{ static_url('js/panels/ccd/08_frame_rendering.js') }}"></script>
+<script src="{{ static_url('js/dashboard.js') }}"></script>
+{% endblock %}

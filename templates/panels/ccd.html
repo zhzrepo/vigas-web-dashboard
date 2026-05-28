@@ -1,0 +1,198 @@
+<section class="app-panel" data-panel="ccd">
+  <div class="page-title">
+    <div>
+      <p class="eyebrow">Imaging</p>
+      <h1>CCD Live View</h1>
+    </div>
+    <div class="ccd-state-pill-row" aria-label="CCD connection and acquisition states">
+      <div class="status-pill ccd-state-pill ccd-connect-state-pill" id="ccdConnectStatePill">DISCONNECTED</div>
+      <div class="status-pill ccd-state-pill ccd-live-state-pill" id="ccdStatePill">STOPPED</div>
+    </div>
+  </div>
+
+  <section class="layout sidebar-main">
+    <aside class="ccd-sidebar-stack" data-save-scope="ccd">
+      <div class="card form-card scroll-card">
+        <h2>Camera Controls</h2>
+        <label>Camera source
+          <select id="ccdCameraSource">
+            <option value="fake">FakeCamera</option>
+            <option value="ccd_agent">CCD Agent</option>
+          </select>
+        </label>
+        <div class="form-grid compact ccd-agent-grid">
+          <label>Agent host<input id="ccdAgentHost" type="text" value="127.0.0.1" autocomplete="off"></label>
+          <label>Agent port<input id="ccdAgentPort" type="number" value="20012" min="1" max="65535" step="1"></label>
+        </div>
+        <div class="button-row input-actions ccd-connect-actions">
+          <button type="button" class="primary" id="ccdConnectBtn">Connect</button>
+          <button type="button" id="ccdDisconnectBtn">Disconnect</button>
+        </div>
+        <div class="form-grid compact">
+          <label>Exposure [ms]<input id="ccdExposureMs" type="number" value="100" min="1" step="1"></label>
+          <label>Gain<input id="ccdGain" type="number" value="0" min="0" max="300" step="1"></label>
+        </div>
+        <div class="button-row input-actions">
+          <button type="button" class="primary" id="ccdStartLiveBtn">Start Live</button>
+          <button type="button" id="ccdSingleShotBtn">Single Shot</button>
+          <button type="button" id="ccdStopLiveBtn">Stop</button>
+        </div>
+        <div id="ccdSingleShotProgress" class="ccd-single-shot-progress" hidden aria-live="polite">
+          <div class="ccd-single-shot-progress-header">
+            <span id="ccdSingleShotProgressLabel">Single Shot</span>
+            <span id="ccdSingleShotProgressPercent">0%</span>
+          </div>
+          <div class="ccd-single-shot-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="ccdSingleShotProgressBar" class="ccd-single-shot-progress-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card form-card ccd-display-card">
+        <h2>Display Controls</h2>
+        <label>Control group
+          <select id="ccdDisplayControlGroup">
+            <option value="image" selected>Image display</option>
+            <option value="tracking">Spot center tracking</option>
+            <option value="pictures">Take pictures</option>
+          </select>
+        </label>
+
+        <div id="ccdDisplayImageControls" class="ccd-display-control-panel">
+          <label>Colormap
+            <select id="ccdColormap">
+              <option value="gray" selected>gray</option>
+              <option value="viridis">viridis</option>
+              <option value="cividis">cividis</option>
+              <option value="inferno">inferno</option>
+              <option value="magma">magma</option>
+              <option value="plasma">plasma</option>
+              <option value="turbo">turbo</option>
+              <option value="jet">jet</option>
+              <option value="andor-false1">andor-false1</option>
+              <option value="andor-false2">andor-false2</option>
+            </select>
+          </label>
+          <div class="ccd-display-toggle-row">
+            <button type="button" id="ccdRotate90CwToggleBtn" class="ccd-display-toggle-btn" data-rotate90-cw="false" aria-pressed="false">Rotation Off</button>
+            <button type="button" id="ccdMarkerToggleBtn" class="ccd-display-toggle-btn" data-marker-visible="false" aria-pressed="false">Marker Off</button>
+          </div>
+          <div class="ccd-range-row ccd-manual-range-row">
+            <label>vmin<input id="ccdVmin" type="number" value="0" min="0" max="65534" step="1"></label>
+            <label>vmax<input id="ccdVmax" type="number" value="65535" min="1" max="65535" step="1"></label>
+          </div>
+          <div class="ccd-histogram-panel" aria-label="CCD display intensity histogram">
+            <div class="ccd-histogram-header">
+              <span>Intensity histogram</span>
+              <span id="ccdHistogramRangeLabel">vmin 0 / vmax 65535</span>
+            </div>
+            <canvas id="ccdHistogramCanvas" class="ccd-histogram-canvas" width="360" height="112" tabindex="0" aria-label="Intensity histogram"></canvas>
+          </div>
+          <div class="ccd-auto-percent-row">
+            <label>Auto low [%]
+              <input id="ccdAutoLowerPercent" type="number" value="1" min="0" max="100" step="any">
+            </label>
+            <label>Auto high [%]
+              <input id="ccdAutoUpperPercent" type="number" value="99.5" min="0" max="100" step="any">
+            </label>
+          </div>
+          <div class="ccd-auto-step-row">
+            <button type="button" id="ccdAutoScaleBtn" class="ccd-auto-scale-btn" data-auto-scale="false" aria-pressed="false">Auto Off</button>
+          </div>
+        </div>
+
+        <div id="ccdDisplayTrackingControls" class="ccd-display-control-panel" hidden>
+          <div class="button-row input-actions ccd-tracking-action-row">
+            <button type="button" id="ccdSpotTrackingToggleBtn" aria-pressed="false">Tracking Off</button>
+            <button type="button" id="ccdTrackingRoiToggleBtn" data-tracking-roi="false" aria-pressed="false">ROI Off</button>
+          </div>
+          <div class="form-grid compact ccd-centroid-grid">
+            <label>Background [%]
+              <input id="ccdCentroidBackgroundPercent" type="number" value="10" min="0" max="100" step="any">
+            </label>
+            <label>Clip high [%]
+              <input id="ccdCentroidClipPercent" type="number" value="99.5" min="0" max="100" step="any">
+            </label>
+            <label>Threshold [%]
+              <input id="ccdCentroidThresholdPercent" type="number" value="20" min="0" max="100" step="any">
+            </label>
+            <label>RMS radius [×]
+              <input id="ccdCentroidRmsRadiusFactor" type="number" value="2.0" min="0.1" max="20" step="0.1" title="Final centroid ROI radius = this value × weighted RMS radius. Default: 2.0.">
+            </label>
+            <label>ROI center X
+              <input id="ccdTrackingRoiCenterX" type="number" value="511.5" min="0" step="any" title="Circular tracking ROI center X in displayed pixel coordinates.">
+            </label>
+            <label>ROI center Y
+              <input id="ccdTrackingRoiCenterY" type="number" value="511.5" min="0" step="any" title="Circular tracking ROI center Y in displayed pixel coordinates.">
+            </label>
+            <label>ROI radius [px]
+              <input id="ccdTrackingRoiRadius" type="number" value="724.1" min="1" step="any" title="Circular tracking ROI radius in pixels. Default: half of the full-frame diagonal.">
+            </label>
+          </div>
+        </div>
+
+        <div id="ccdDisplayPictureControls" class="ccd-display-control-panel" hidden>
+          <div class="button-row input-actions ccd-picture-action-row">
+            <button type="button" id="ccdSnapBtn">Snap</button>
+            <button type="button" id="ccdSnapRawBtn">Snap raw</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="main-stack ccd-main-stack">
+      <div class="card calculation-card ccd-status-card">
+        <h2>Image Status</h2>
+        <div class="ccd-status-grid">
+          <div class="calc-output">
+            <span class="calc-label" title="Current display grid size used for rendering and area-bin output">Display [px]</span>
+            <div class="calc-value"><strong id="ccdDisplayPixels">—</strong></div>
+          </div>
+          <div class="calc-output">
+            <span class="calc-label" title="Area-bin output image size; shows nearest when area-bin is not used">Area-bin size [px]</span>
+            <div class="calc-value"><strong id="ccdAreaBinSize">—</strong></div>
+          </div>
+          <div class="calc-output">
+            <span class="calc-label">Raw image size [px]</span>
+            <div class="calc-value"><strong id="ccdRawImageSize">—</strong></div>
+          </div>
+          <div class="calc-output">
+            <span class="calc-label" title="Browser DPR / renderer DPR when capped by CCD_CANVAS_DPR_MAX">DPR</span>
+            <div class="calc-value"><strong id="ccdDprValue">—</strong></div>
+          </div>
+          <div class="calc-output">
+            <span class="calc-label">Frame ID</span>
+            <div class="calc-value"><strong id="ccdFrameId">—</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card plot-card ccd-live-card">
+        <div class="plot-control-row ccd-live-header">
+          <div>
+            <h2>Live CCD Image</h2>
+          </div>
+          <div class="ccd-zoom-controls">
+            <span id="ccdSpotCenterStatus" class="ccd-zoom-status" hidden>Center : (—, —, —)</span>
+            <span id="ccdManualMarkerStatus" class="ccd-zoom-status" hidden>Marker : (—, —)</span>
+            <span id="ccdHoverReadoutStatus" class="ccd-zoom-status">(—, —, —)</span>
+            <button type="button" id="ccdResetZoomBtn">Reset Zoom</button>
+          </div>
+        </div>
+        <div class="ccd-viewer" aria-label="Live CCD image viewer">
+          <div class="ccd-canvas-stack">
+            <canvas id="ccdCanvas" class="ccd-canvas ccd-fallback-canvas" width="1024" height="1024"></canvas>
+            <canvas id="ccdWebGLCanvas" class="ccd-canvas ccd-webgl-canvas" width="1024" height="1024" hidden></canvas>
+            <canvas id="ccdOverlayCanvas" class="ccd-canvas ccd-overlay-canvas" width="1024" height="1024" hidden></canvas>
+          </div>
+        </div>
+        <div class="ccd-message-panel" aria-label="CCD message log">
+          <div class="ccd-message-header">
+            <h3>Message</h3>
+          </div>
+          <pre id="ccdWsMessage" class="ccd-message-log" aria-live="polite">CCD message log ready.</pre>
+        </div>
+      </div>
+    </section>
+  </section>
+</section>

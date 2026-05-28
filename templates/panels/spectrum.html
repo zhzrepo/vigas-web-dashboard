@@ -1,0 +1,187 @@
+<section class="app-panel" data-panel="spectrum">
+  <div class="page-title">
+    <div>
+      <p class="eyebrow">Analysis</p>
+      <h1>Spectrum Load and Peak Fitting</h1>
+    </div>
+    <div class="status-pill" id="spectrumStatePill">IDLE</div>
+  </div>
+
+  <section class="layout sidebar-main">
+    <aside class="card form-card scroll-card" data-save-scope="spectrum">
+      <div class="parameter-header">
+        <select id="spectrumParamPageSelect" aria-label="Spectrum parameter page">
+          <option value="load">Load Data</option>
+          <option value="time">Time Window</option>
+          <option value="fit">Fit</option>
+        </select>
+      </div>
+
+      <div class="parameter-pages spectrum-parameter-pages compact-pages">
+        <div class="parameter-page active" data-spectrum-param-page="load">
+          <label>File Path</label>
+          <div class="path-browser-row">
+            <input id="sig_path" type="text" placeholder="Browse or enter a spectrum directory">
+            <button type="button" id="browseSpecDirBtn">Browse Directory</button>
+          </div>
+          <div class="form-grid compact">
+            <label>Channel<input id="ch_source" type="number" value="1"></label>
+            <label>File Type<select id="file_type"><option value="0">ROOT</option><option value="1">N42</option></select></label>
+            <label>C0 (offset) [keV]<input id="cal_c0" type="number" value=""></label>
+            <label>C1 (gain) [keV/ch]<input id="cal_c1" type="number" value=""></label>
+            <label>E min [keV]<input id="cut_e_min" type="number" value="100"></label>
+            <label>E max [keV]<input id="cut_e_max" type="number" value="6000"></label>
+            <label>Bin Width [keV]<input id="bin_width" type="number" value="1"></label>
+          </div>
+          <div class="button-row input-actions spectrum-actions">
+            <button class="primary" id="loadSpecBtn">Load Spectrum</button>
+            <button type="button" id="autoSpecBtn">Auto</button>
+          </div>
+        </div>
+
+        <div class="parameter-page" data-spectrum-param-page="time">
+          <div class="form-grid compact time-window-grid">
+            <label>Start Time<input id="time_start_str" type="text" value="" readonly placeholder="YYYY/MM/DD HH:MM:SS"></label>
+            <label>Real Time<input id="time_real_str" type="text" value="" readonly placeholder="HH:MM:SS"></label>
+            <label>Time Min<input id="time_min_str" type="text" placeholder="YYYY/MM/DD HH:MM:SS"></label>
+            <label>Time Max<input id="time_max_str" type="text" placeholder="YYYY/MM/DD HH:MM:SS"></label>
+          </div>
+          <label>Time Exclude</label>
+          <div class="path-browser-row">
+            <input id="exclude_path" type="text" placeholder="Optional exclusion file path">
+            <button type="button" id="browseExcludeFileBtn">Browse File</button>
+          </div>
+          <div class="form-grid compact time-step-grid">
+            <label>Time Step<input id="time_step_str" type="text" value="00:01:00" placeholder="HH:MM:SS"></label>
+            <label>Step Target<select id="step_target"><option value="0">Start</option><option value="1">End</option><option value="2">Both</option></select></label>
+          </div>
+          <div class="button-row input-actions spectrum-actions">
+            <button type="button" id="timeStepMinusBtn">−</button>
+            <button type="button" id="timeStepPlusBtn">+</button>
+          </div>
+        </div>
+
+        <div class="parameter-page" data-spectrum-param-page="fit">
+          <div class="form-grid compact">
+            <label>Fit E min [keV]<input id="fit_e_min" type="number" value="0"></label>
+            <label>Fit E max [keV]<input id="fit_e_max" type="number" value="0"></label>
+            <label>Fit Curve E min [keV]<input id="fit_plot_e_min" type="number" value="0"></label>
+            <label>Fit Curve E max [keV]<input id="fit_plot_e_max" type="number" value="0"></label>
+            <label>Mode<select id="fit_mode"><option value="0" selected>Gauss</option><option value="2">SplitG</option><option value="3">EMG</option></select></label>
+            <input id="fit_linear" type="hidden" value="1">
+            <input id="fit_wls" type="hidden" value="0">
+            <input id="fit_regular" type="hidden" value="0">
+            <div class="fit-option-toggle-row">
+              <button type="button" id="fitLinearToggleBtn" class="fit-option-toggle-btn primary" data-fit-linear="true" aria-pressed="true">Linear On</button>
+              <button type="button" id="fitWlsToggleBtn" class="fit-option-toggle-btn" data-fit-wls="false" aria-pressed="false">WLS Off</button>
+              <button type="button" id="fitRegularToggleBtn" class="fit-option-toggle-btn" data-fit-regular="false" aria-pressed="false">Regular Off</button>
+            </div>
+          </div>
+
+          <div id="fitRegularParams" class="fit-conditional-block is-hidden">
+            <div class="form-grid compact">
+              <label>μ [keV]<input id="fit_peak_center" type="number" value="0" min="0" step="0.1"></label>
+              <label>μ width [keV]<input id="fit_regular_mu_width" type="number" value="0" min="0" step="1"></label>
+              <label>λ μ<input id="fit_regular_lambda_mu" type="number" value="1" min="0" step="0.1"></label>
+              <div class="form-grid-spacer" aria-hidden="true"></div>
+
+              <label class="regular-split-field">RB_L center [%]<input id="fit_regular_rb_l_center" type="number" value="1.15" min="0" step="0.01"></label>
+              <label class="regular-split-field">λ RB_L<input id="fit_regular_lambda_rb_l_center" type="number" value="10" min="0" step="1"></label>
+              <label class="regular-split-field">RB_L min [%]<input id="fit_regular_rb_l_min" type="number" value="0.9" min="0" step="0.01"></label>
+              <label class="regular-split-field">RB_L max [%]<input id="fit_regular_rb_l_max" type="number" value="1.4" min="0" step="0.01"></label>
+              <label class="regular-split-field">λ RB_L range<input id="fit_regular_lambda_rb_l_band" type="number" value="0" min="0" step="1"></label>
+              <div class="form-grid-spacer regular-split-field" aria-hidden="true"></div>
+
+              <label class="regular-split-field">RB_R center [%]<input id="fit_regular_rb_r_center" type="number" value="1.15" min="0" step="0.01"></label>
+              <label class="regular-split-field">λ RB_R<input id="fit_regular_lambda_rb_r_center" type="number" value="10" min="0" step="1"></label>
+              <label class="regular-split-field">RB_R min [%]<input id="fit_regular_rb_r_min" type="number" value="0.9" min="0" step="0.01"></label>
+              <label class="regular-split-field">RB_R max [%]<input id="fit_regular_rb_r_max" type="number" value="1.4" min="0" step="0.01"></label>
+              <label class="regular-split-field">λ RB_R range<input id="fit_regular_lambda_rb_r_band" type="number" value="0" min="0" step="1"></label>
+              <div class="form-grid-spacer regular-split-field" aria-hidden="true"></div>
+
+              <label class="regular-rb-field">RB center [%]<input id="fit_regular_rb_center" type="number" value="1.15" step="0.01"></label>
+              <label class="regular-rb-field">λ RB<input id="fit_regular_lambda_center" type="number" value="10" min="0" step="1"></label>
+              <label class="regular-rb-field">RB min [%]<input id="fit_regular_rb_min" type="number" value="0.9" step="0.01"></label>
+              <label class="regular-rb-field">RB max [%]<input id="fit_regular_rb_max" type="number" value="1.4" step="0.01"></label>
+              <label class="regular-rb-field">λ RB range<input id="fit_regular_lambda_band" type="number" value="0" min="0" step="1"></label>
+              <div class="form-grid-spacer regular-rb-field" aria-hidden="true"></div>
+
+              <label class="regular-emg-field">τ/σ max<input id="fit_regular_tau_sigma_max" type="number" value="20" min="0" step="0.5"></label>
+              <label class="regular-emg-field">λ τ<input id="fit_regular_lambda_tau" type="number" value="30" min="0" step="1"></label>
+            </div>
+          </div>
+
+          <div class="button-row input-actions spectrum-actions fit-action-row">
+            <button class="primary fit-action-btn" id="fitBtn">Fit</button>
+          </div>
+
+          <details id="fitScanParams" class="fit-collapsible-block">
+            <summary>SCAN</summary>
+            <div class="form-grid compact">
+              <label>Scan ± [keV]<input id="fit_scan_span" type="number" value="100" min="0" step="1"></label>
+              <label>Scan Step [keV]<input id="fit_scan_step" type="number" value="25" min="0.000001" step="1"></label>
+              <label>Threshold ΔE/E [%]<input id="fit_scan_target_rb" type="number" value="1.5" min="0" step="0.01"></label>
+              <label>Scan Max<input id="fit_scan_max_fits" type="number" value="10000" min="1" step="1"></label>
+              <label>Threads<input id="fit_scan_threads" type="number" value="16" min="1" max="64" step="1"></label>
+            </div>
+            <div class="button-row input-actions spectrum-actions fit-action-row scan-action-row">
+              <button type="button" class="fit-action-btn" id="fitScanBtn" aria-pressed="false">Scan Off</button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </aside>
+
+    <section class="main-stack spectrum-main-stack">
+      <div class="card plot-card"><h2>Spectrum</h2><div id="specPlot" class="plot"></div></div>
+
+      <div class="spectrum-results-layout">
+        <div class="card calculation-card fit-results-card">
+          <h2>Fit Results</h2>
+          <div class="calc-row">
+            <div class="calc-output">
+              <div class="calc-label">Mean [keV]</div>
+              <div class="calc-value"><strong id="fitMean">—</strong></div>
+            </div>
+            <div class="calc-output">
+              <div class="calc-label">RMS [keV]</div>
+              <div class="calc-value"><strong id="fitRms">—</strong></div>
+            </div>
+          </div>
+          <div class="calc-row">
+            <div class="calc-output">
+              <div class="calc-label">RB [%]</div>
+              <div class="calc-value"><strong id="fitRb">—</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card calculation-card calculation-results-card">
+          <h2>Calculation Results</h2>
+          <div class="calc-row">
+            <label class="calc-output calc-input-label">
+              <span class="calc-label">θ [deg]</span>
+              <input id="theta_deg" type="text" value="30">
+            </label>
+          </div>
+          <div class="calc-row">
+            <div class="calc-output">
+              <div class="calc-label">E [keV]</div>
+              <div class="calc-value"><strong id="eIncident">—</strong></div>
+            </div>
+            <div class="calc-output">
+              <div class="calc-label">ΔE/E [%]</div>
+              <div class="calc-value"><strong id="eIncidentRb">—</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card message-card spectrum-message-card">
+        <h2>Message</h2>
+        <pre class="message large fixed-message" id="specMsg"></pre>
+      </div>
+    </section>
+  </section>
+</section>
+
